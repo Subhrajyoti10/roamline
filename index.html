@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Roamline trip videos</title>
+<meta name="claude:search" content="A travel map animation maker. Add cities, choose plane, train, bus, car, ship, bike or walking for each leg, and a 3D vehicle travels the route across a 3D globe. Photos and video clips can be added at each stop, or as opening and closing scenes, and edited with crop, filters, trim, speed and captions. Exports an HD MP4 in vertical, square or widescreen for reels and shorts. Also known as a trip route video maker or flight path animator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#8cc9d6"><meta name="description" content="Make animated travel map videos on your phone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#8cc9d6,#0c3a45);--bg:light-dark(#fffdf6,#112126);--ink:light-dark(#12282e,#eef4ee);--mute:light-dark(#4e666c,#a3b8ba);--line:light-dark(#d5ddd6,#2c444a);--field:light-dark(#eef4f1,#1b3138);--go:light-dark(#c8321f,#ff7a5f);--on:light-dark(#fff,#2a0a04)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px;padding:0 12px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input:not([type=checkbox],[type=range],[type=file],[type=color]),select{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,46fr) auto minmax(0,54fr) auto}
+#stage{background:var(--sea);display:grid;place-items:center;padding:10px;overflow:hidden;position:relative}
+#stage canvas{border-radius:10px;box-shadow:0 6px 22px #0005;display:block;background:#123}
+#wait{position:absolute;inset:auto 0 45%;text-align:center;font-weight:600}
+#play{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--line)}
+#play input{flex:1;accent-color:var(--go);height:44px}#time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#pp{width:52px;display:grid;place-items:center}
+#panel{overflow-y:auto;padding:4px 16px 20px}
+nav{display:flex;gap:4px;position:sticky;top:-4px;background:var(--bg);z-index:3;padding:6px 0}
+nav button{flex:1;font-weight:600;color:var(--mute)}nav button[aria-selected=true]{background:var(--field);color:var(--ink)}
+#make{padding:10px 16px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.main{width:100%;min-height:50px;background:var(--go);color:var(--on);font-weight:800;font-size:17px}.main:disabled{opacity:.5}
+.soft{background:var(--field);font-weight:600}
+@media(min-width:820px){#app{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) 400px}#stage{grid-area:1/1/2/2}#play{grid-area:2/1/4/2;border:0}#panel{grid-area:1/2/3/3;border-left:1px solid var(--line)}#make{grid-area:3/2/4/3;border-left:1px solid var(--line)}}
+</style>
+<div id="app">
+<div id="stage"><canvas id="cv" width="540" height="960" aria-label="Animated globe preview of your trip"></canvas><div id="wait">Loading the map</div></div>
+<div id="play"><button id="pp" aria-label="Play"></button><input id="seek" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position in video"><span id="time">0 s</span></div>
+<style>
+#find{position:relative;margin:8px 0 14px}
+#hits{position:absolute;z-index:5;left:0;right:0;top:50px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0004;overflow:hidden}
+#hits button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border-radius:0}#hits button:hover{background:var(--field)}#hits span{color:var(--mute);font-size:14px;text-align:right}
+#stops{list-style:none;margin:0;padding:0}
+#stops li{position:relative}
+.scene{flex:1;font-weight:600;font-size:17px;line-height:1.2}.scene small{display:block;font-weight:400;color:var(--mute);font-size:14px}#s-open{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}#s-close{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}#s-open .thumbs,#s-close .thumbs{padding-left:0}
+.leg{display:flex;align-items:center;gap:10px;margin-left:15px;border-left:4px dotted var(--go);padding:6px 0 6px 22px}
+.leg select{width:auto;height:44px;border:0;font-size:16px}.leg small{color:var(--mute);font-size:14px}
+.stop{display:flex;align-items:center;gap:10px}
+.pin{flex:none;width:34px;height:34px;border-radius:50%;background:var(--go);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:15px}
+.via .pin{background:var(--field);color:var(--mute)}
+.stop>button.nm{flex:1;text-align:left;padding:0;font-weight:600;font-size:17px;line-height:1.2}.nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.edit{background:var(--field);border-radius:12px;padding:12px;margin:6px 0 6px 44px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button,.file{background:var(--bg);font-weight:600;font-size:15px}
+.edit input:not([type=checkbox],[type=file]){background:var(--bg)}
+.file{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;position:relative}.file:focus-within{outline:3px solid var(--go)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);flex:none}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+h2{font-size:16px;margin:18px 0 8px}h2:first-child{margin-top:8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.pick button{background:var(--field);font-weight:600;font-size:15px;padding:8px;border:2px solid transparent}.pick button[aria-pressed=true]{border-color:var(--go)}
+.pick small{display:block;font-weight:400;font-size:13px;color:var(--mute)}.pick button:disabled{opacity:.5;cursor:default}
+.pick i{display:block;height:44px;border-radius:6px;margin-bottom:6px}
+.dots{display:flex;flex-wrap:wrap;gap:8px}.dots button{width:44px;padding:0;border-radius:50%;border:3px solid var(--bg)}.dots button[aria-pressed=true]{outline:3px solid var(--ink)}
+</style>
+<section id="panel">
+<nav role="tablist"><button role="tab" id="t-route" data-t="route" aria-selected="true">Route</button><button role="tab" id="t-look" data-t="look" aria-selected="false">Look</button><button role="tab" id="t-video" data-t="video" aria-selected="false">Video</button></nav>
+<div id="p-route">
+<div id="find"><input id="q" type="search" placeholder="Add a city, or paste 48.137, 11.575" aria-label="Add a city or coordinates" autocomplete="off"><div id="hits" hidden></div></div>
+<p class="hint" id="sample">Sample trip. Tap a stop to change it, add your photos and videos, or <button id="clear" style="padding:0 4px;min-height:32px;text-decoration:underline;font-weight:600">start empty</button></p>
+<div id="s-open"></div>
+<ol id="stops"></ol>
+<div id="s-close"></div>
+<div class="row" style="margin-top:14px"><label class="file soft" style="background:var(--field)">Import GPX track<input type="file" id="gpx" accept=".gpx,application/gpx+xml,text/xml,application/octet-stream"></label></div>
+</div>
+<div id="p-look" hidden>
+<h2>Title</h2><input id="title" maxlength="40" placeholder="Shown at the start and end" aria-label="Video title">
+<h2>Map</h2><div class="pick" id="themes"></div>
+<h2>Route colour</h2><div class="dots" id="cols"></div>
+<h2>Show in the video</h2>
+<label class="chk"><input type="checkbox" id="hud"> Distance counter</label>
+<label class="chk"><input type="checkbox" id="towns"> Names of nearby cities</label>
+<label class="chk"><input type="checkbox" id="clouds"> Clouds on flights</label>
+<label class="chk"><input type="checkbox" id="card"> Trip summary at the end</label>
+<label class="chk"><input type="checkbox" id="miles"> Miles instead of kilometres</label>
+</div>
+<div id="p-video" hidden>
+<h2>Shape</h2><div class="pick" id="shape"></div>
+<h2>Pace</h2><div class="pick" id="pace"></div>
+<h2>Resolution</h2><div class="pick" id="res"></div><p class="hint" id="rnote"></p>
+<h2>Sound</h2><label class="chk"><input type="checkbox" id="sfx"> Sound effects</label><div class="row"><label class="file" style="background:var(--field)">Choose a track<input type="file" id="music" accept="audio/*"></label><button id="nomusic" hidden>Remove</button></div><p class="hint" id="mname">Add music from your phone. It fades out at the end.</p>
+<p class="hint">Map data: Natural Earth, GeoNames (CC BY 4.0), NASA. Everything is made on your device; photos, videos and music are not uploaded. Your trip, photos and videos stay in this browser until you delete them.</p>
+</div>
+</section>
+<style>
+#dlg{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}#dlg::backdrop{background:#041317cc}
+#dlg h2{font-size:22px;margin:0 0 6px;font-weight:800}#dlg p{margin:0 0 12px;color:var(--mute)}
+#bar{height:12px;border-radius:6px;background:var(--field);overflow:hidden;margin-bottom:14px}#bar i{display:block;height:100%;width:0;background:var(--go)}
+#out{display:block;max-width:100%;max-height:52dvh;margin:0 auto 14px;border-radius:10px;background:#000}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;margin:auto;max-width:400px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;min-height:50px;z-index:9}#toast button{font-weight:800}
+</style>
+<div id="make"><button class="main" id="go" disabled>Create video</button></div>
+</div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<style>
+.add{background:var(--field)!important;flex:none;padding:0 12px!important;font-size:14px!important}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 0 8px 44px}.thumbs button{flex:none;padding:0;width:76px;min-height:0;font-size:13px;color:var(--mute)}.thumbs canvas{display:block;width:76px;height:76px;border-radius:10px;margin-bottom:2px}
+#ed{border:0;padding:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}
+#ed[open]{display:grid;grid-template-rows:auto minmax(0,46fr) auto auto minmax(0,54fr)}
+#ebar{display:flex;align-items:center;gap:6px;padding:6px 8px}#et{flex:1;text-align:center;font-size:17px;font-weight:800;margin:0}#eok{background:var(--go);color:var(--on);font-weight:800;padding:0 18px}
+#estage{background:#0a1a20;display:grid;place-items:center;overflow:hidden;margin:0}#ecv{touch-action:none;cursor:grab;display:block}
+#etools{display:flex;gap:6px;padding:6px 12px 0}#etools button{font-size:14px;font-weight:600;background:var(--field)}#eplay{margin-right:auto}#etools span{flex:1}
+#etabs{display:flex;gap:4px;padding:6px 12px;position:static}#epanel{overflow-y:auto;padding:4px 16px 24px}#epanel .row button{background:var(--field)}
+.sl{display:grid;grid-template-columns:1fr auto;margin:8px 0;font-weight:600;font-size:15px}.sl b{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}.sl input{grid-column:1/3;width:100%;height:36px;accent-color:var(--go);margin:0}
+.looks{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}.looks button{flex:none;width:82px;padding:3px;font-size:13px;border:2px solid transparent;line-height:1.2}.looks button[aria-pressed=true]{border-color:var(--go)}.looks canvas{display:block;width:100%;border-radius:7px;margin-bottom:4px}
+#strip{position:relative;height:56px;border-radius:8px;overflow:hidden;background:var(--field);margin:6px 0}#strip canvas{width:100%;height:100%;display:block}#sel{position:absolute;top:0;bottom:0;border:3px solid var(--go);border-radius:8px;box-shadow:0 0 0 999px #000a}#now{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+@media(min-width:820px){#ed[open]{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) 400px}#ebar{grid-area:1/1/2/3}#estage{grid-area:2/1/5/2}#etools{grid-area:2/2}#etabs{grid-area:3/2}#epanel{grid-area:4/2}}
+</style>
+<dialog id="ed" aria-labelledby="et"><div id="ebar"><button id="ecancel">Cancel</button><h2 id="et">Edit photo</h2><button id="eok">Done</button></div><div id="estage"><canvas id="ecv" aria-label="Drag to move the picture, pinch to zoom"></canvas></div><div id="etools"><button id="eplay" hidden>Play clip</button><span></span><button id="ereset">Reset</button><button id="edel">Delete</button></div><nav id="etabs" role="tablist"><button role="tab" data-t="crop">Crop</button><button role="tab" data-t="colour">Colour</button><button role="tab" data-t="time">Time</button><button role="tab" data-t="text">Caption</button></nav><div id="epanel"></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Making your video</h2><p id="dm"></p><div id="bar"><i></i></div><video id="out" controls playsinline loop hidden></video><div style="display:grid;gap:8px"><button class="main" id="save" hidden>Save video</button><button class="soft" id="close">Cancel</button></div></dialog>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="mp4-muxer.js"></script>
+<script src="media.js"></script><script src="editor.js"></script><script src="models.js"></script><script src="sound.js"></script><script src="globe.js"></script><script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body></html>

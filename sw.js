@@ -1,0 +1,5 @@
+// Keeps the app working offline. Fresh files are used whenever the phone is online.
+const CACHE = 'roamline-1', FILES = ['./', 'app.js', 'globe.js', 'media.js', 'editor.js', 'models.js', 'sound.js', 'd3-array.min.js', 'd3-geo.min.js', 'topojson-client.min.js', 'mp4-muxer.js', 'world.json', 'cities.txt', 'day.jpg', 'night.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('roamline-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const r = e.request; if (r.method !== 'GET' || !r.url.startsWith('http') || r.headers.has('range')) return; e.respondWith(fetch(r).then(x => { if (x.ok) { const y = x.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(r, y))); } return x; }).catch(async () => (await caches.match(r, { ignoreSearch: true })) || Response.error())); });
