@@ -47,13 +47,26 @@ function renderStops() {
     if (i) { const sel = el('select', { id: 'mode' + i, ariaLabel: `Travel to ${s.name} by` }, ...Object.entries(Globe.MODES).map(([k, v]) => el('option', { value: k, textContent: v, selected: k === s.mode }))); sel.onchange = () => { s.mode = sel.value; S.isSample = false; changed(); };
       li.append(el('div', { className: 'leg' }, passes(i - 1) ? el('small', { textContent: 'continues' }) : sel, el('small', { textContent: Globe.num(legLen(i), S.miles) }))); }
     const nm = el('button', { className: 'nm', ariaExpanded: String(open === i) }, s.name, el('small', { textContent: [s.sub, via && 'pass through', count(s.media, 'photo'), count(s.media, 'video')].filter(Boolean).join(', ') || ' ' })); nm.onclick = () => { open = open === i ? -1 : i; renderStops(); };
-    li.append(el('div', { className: 'stop' }, el('span', { className: 'pin', textContent: via ? '·' : ++n }), nm, ...(via ? [] : [adder(s, i)])));
+    li.append(el('div', { className: 'stop' }, el('span', { className: 'pin', textContent: via ? '·' : ++n }), nm, ...(via ? [] : [adder(s, i)]), ...(S.stops.some((_, j) => j !== i && fits(i, j)) ? [grip(i)] : [])));
     if (!via && s.media?.length) li.append(thumbs(s, i));
     if (open === i) li.append(editor(s, i)); return li; }));
 }
+// a GPX track stays together: neither end moves, and no stop goes between them
+const fits = (i, j) => !!S.stops[j] && !S.stops[i + 1]?.track && !(j > i && S.stops[j + 1]?.track) && !S.stops.slice(Math.min(i, j), Math.max(i, j) + 1).some(s => s.track);
+function move(i, j) { const shown = S.stops[open]; S.stops.splice(j, 0, ...S.stops.splice(i, 1)); open = S.stops.indexOf(shown); S.isSample = false; changed(); }
+const DOTS = '<svg width="14" height="22" viewBox="0 0 14 22" fill="currentColor"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="3" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><circle cx="3" cy="18" r="2"/><circle cx="11" cy="18" r="2"/></svg>';
+// drag handle; keyboards use Move up and Move down instead
+function grip(i) { const g = el('span', { className: 'grip', title: 'Drag to change the order', ariaHidden: 'true', innerHTML: DOTS });
+  g.onpointerdown = e => { if (e.button || !e.isPrimary) return; e.preventDefault(); g.setPointerCapture(e.pointerId); const panel = $('panel'), rows = [...$('stops').children].map(li => li.querySelector('.stop')), y0 = e.clientY, top0 = panel.scrollTop, max = panel.scrollHeight - panel.clientHeight; let y = y0, to = i, on = true; rows[i].classList.add('lift');
+    const end = drop => { if (!on) return; on = false; rows.forEach(r => r.classList.remove('lift', 'before', 'after')); rows[i].style.transform = ''; if (drop && g.isConnected && to !== i) move(i, to); };
+    const step = () => { if (!on) return; if (!g.isConnected) return end(false); const b = panel.getBoundingClientRect(), list = $('stops').getBoundingClientRect(), pull = y < b.top + 90 && list.top < b.top + 70 ? -8 : y > b.bottom - 50 && list.bottom > b.bottom - 70 ? 8 : 0; if (pull && y !== y0) panel.scrollTop = Math.min(max, panel.scrollTop + pull);
+      rows[i].style.transform = `translateY(${y - y0 + panel.scrollTop - top0}px)`; to = rows.filter((r, k) => { const q = r.getBoundingClientRect(); return k !== i && q.top + q.height / 2 < y; }).length; while (to !== i && !fits(i, to)) to += to < i ? 1 : -1;
+      rows.forEach((r, k) => { r.classList.toggle('before', k === to && to < i); r.classList.toggle('after', k === to && to > i); }); requestAnimationFrame(step); };
+    g.onpointermove = e => y = e.clientY; g.onpointerup = () => end(true); g.onpointercancel = () => end(false); step(); };
+  return g; }
 function editor(s, i) {
   const name = el('input', { id: 'nm' + i, value: s.name, maxLength: 40, ariaLabel: 'Name shown in the video' }); name.oninput = () => { s.name = name.value; S.isSample = false; changed(false); }; name.onchange = () => renderStops();
-  const mv = d => { const b = el('button', { textContent: d < 0 ? 'Move up' : 'Move down', disabled: !S.stops[i + d] || !!s.track || !!S.stops[i + d]?.track }); b.onclick = () => { [S.stops[i], S.stops[i + d]] = [S.stops[i + d], S.stops[i]]; open = i + d; S.isSample = false; changed(); }; return b; };
+  const mv = d => { const b = el('button', { textContent: d < 0 ? 'Move up' : 'Move down', disabled: !fits(i, i + d) }); b.onclick = () => move(i, i + d); return b; };
   const del = el('button', { textContent: 'Delete' }); del.onclick = () => { S.stops.splice(i, 1); open = -1; S.isSample = false; changed(); toast(`${s.name} deleted`, () => { S.stops.splice(i, 0, s); open = -1; changed(); }); };
   const row = el('div', { className: 'row' }, mv(-1), mv(1), del), e = el('div', { className: 'edit' }, name);
   if (i && i < S.stops.length - 1) { const c = el('input', { type: 'checkbox', checked: !!s.via, id: 'via' + i }); c.onchange = () => { s.via = c.checked; changed(); }; e.append(el('label', { className: 'chk' }, c, 'Pass through without stopping')); }

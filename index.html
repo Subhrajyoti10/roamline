@@ -50,6 +50,8 @@ nav button{flex:1;font-weight:600;color:var(--mute)}nav button[aria-selected=tru
 .pin{flex:none;width:34px;height:34px;border-radius:50%;background:var(--go);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:15px}
 .via .pin{background:var(--field);color:var(--mute)}
 .stop>button.nm{flex:1;text-align:left;padding:0;font-weight:600;font-size:17px;line-height:1.2}.nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.grip{flex:none;width:30px;height:44px;margin-left:-6px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lift{position:relative;z-index:2;background:var(--bg);border-radius:12px;box-shadow:0 6px 20px #0005}.lift .grip{cursor:grabbing}.before{box-shadow:0 -4px var(--go)}.after{box-shadow:0 4px var(--go)}
 .edit{background:var(--field);border-radius:12px;padding:12px;margin:6px 0 6px 44px;display:grid;gap:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button,.file{background:var(--bg);font-weight:600;font-size:15px}
 .edit input:not([type=checkbox],[type=file]){background:var(--bg)}
@@ -67,7 +69,7 @@ h2{font-size:16px;margin:18px 0 8px}h2:first-child{margin-top:8px}
 <nav role="tablist"><button role="tab" id="t-route" data-t="route" aria-selected="true">Route</button><button role="tab" id="t-look" data-t="look" aria-selected="false">Look</button><button role="tab" id="t-video" data-t="video" aria-selected="false">Video</button></nav>
 <div id="p-route">
 <div id="find"><input id="q" type="search" placeholder="Add a city, or paste 48.137, 11.575" aria-label="Add a city or coordinates" autocomplete="off"><div id="hits" hidden></div></div>
-<p class="hint" id="sample">Sample trip. Tap a stop to change it, add your photos and videos, or <button id="clear" style="padding:0 4px;min-height:32px;text-decoration:underline;font-weight:600">start empty</button></p>
+<p class="hint" id="sample">Sample trip. Tap a stop to change it, drag its dots to reorder, add your photos and videos, or <button id="clear" style="padding:0 4px;min-height:32px;text-decoration:underline;font-weight:600">start empty</button></p>
 <div id="s-open"></div>
 <ol id="stops"></ol>
 <div id="s-close"></div>
