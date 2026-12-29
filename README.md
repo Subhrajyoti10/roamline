@@ -8,6 +8,19 @@ Make animated travel map videos on your phone. Add cities, pick a vehicle for ea
 
 Open https://subhrajyoti10.github.io/roamline/ in Chrome, then choose **Add to Home screen** or **Install app** from the menu.
 
+## Install on iPhone
+
+Open https://subhrajyoti10.github.io/roamline/ in Safari, tap the **Share** button, then choose **Add to Home Screen**.
+
+## Install on Mac
+
+- **Safari** (macOS Sonoma or later): open https://subhrajyoti10.github.io/roamline/, then choose **File > Add to Dock**.
+- **Chrome**: open https://subhrajyoti10.github.io/roamline/, then click the install icon in the address bar.
+
+## Install on Windows
+
+Open https://subhrajyoti10.github.io/roamline/ in Edge or Chrome, then click the install icon in the address bar.
+
 ## Run it locally
 
 `python3 -m http.server`, then open `http://localhost:8000`.
