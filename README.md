@@ -1,8 +1,10 @@
 # Roamline
 
+**Open the app: https://subhrajyoti10.github.io/roamline/**
+
 Make animated travel map videos on your phone. Add cities, pick a vehicle for each leg, add photos and clips, and export an MP4 from 480p to 4K. Everything runs in the browser; nothing is uploaded.
 
-## Host it with GitHub Pages
+## Host your own copy with GitHub Pages
 
 1. Put all these files in the top level of a public repository.
 2. Open **Settings > Pages**.
@@ -11,7 +13,7 @@ Make animated travel map videos on your phone. Add cities, pick a vehicle for ea
 
 ## Install on Android
 
-Open that address in Chrome, then choose **Add to Home screen** or **Install app** from the menu.
+Open https://subhrajyoti10.github.io/roamline/ in Chrome, then choose **Add to Home screen** or **Install app** from the menu.
 
 ## Run it locally
 
